@@ -5,7 +5,6 @@ data "google_compute_image" "ubuntu_2404" {
   project = "ubuntu-os-cloud"
 }
 
-
 #---------------------------------------------------------------
 # Hub-Spoke: all four VPCs attached as spokes to the same hub
 #---------------------------------------------------------------
@@ -29,52 +28,51 @@ module "hub_spoke" {
         uri = module.vpc2.self_link
       }
     },
-    {
-      spoke_name = "psc-spoke"
-      location   = "global"
-      linked_vpc_network = {
-        uri = module.consumer_vpc.self_link
-      }
-    },
-    {
-      spoke_name = "spoke-vpn-consumer"
-      location   = "global"
-      linked_vpc_network = {
-        uri = module.vpn_consumer_vpc.self_link
-      }
-    },
-    {
-      spoke_name = "cloudsql-spoke"
-      location   = "global"
-      linked_vpc_network = {
-        uri = module.cloudsql_vpc.self_link
-      }
-    },
-    {
-      spoke_name = "spoke-vpn-consumer-hybrid"
-      location   = var.vpn_region
-      linked_vpn_tunnels = {
-        uris = [
-          module.consumer_vpn.tunnel_ids["tunnel-0"],
-          module.consumer_vpn.tunnel_ids["tunnel-1"]
-        ]
-        site_to_site_data_transfer = true
-        include_import_ranges      = ["ALL_IPV4_RANGES"]
-      }
-    }
+    # {
+    #   spoke_name = "psc-spoke"
+    #   location   = "global"
+    #   linked_vpc_network = {
+    #     uri = module.consumer_vpc.self_link
+    #   }
+    # },
+    # {
+    #   spoke_name = "spoke-vpn-consumer"
+    #   location   = "global"
+    #   linked_vpc_network = {
+    #     uri = module.vpn_consumer_vpc.self_link
+    #   }
+    # },
+    # {
+    #   spoke_name = "cloudsql-spoke"
+    #   location   = "global"
+    #   linked_vpc_network = {
+    #     uri = module.cloudsql_vpc.self_link
+    #   }
+    # },
+    # {
+    #   spoke_name = "spoke-vpn-consumer-hybrid"
+    #   location   = var.vpn_region
+    #   linked_vpn_tunnels = {
+    #     uris = [
+    #       module.consumer_vpn.tunnel_ids["tunnel-0"],
+    #       module.consumer_vpn.tunnel_ids["tunnel-1"]
+    #     ]
+    #     site_to_site_data_transfer = true
+    #     include_import_ranges      = ["ALL_IPV4_RANGES"]
+    #   }
+    # }
   ]
 }
 
-# Only for linked_producer_vpc_network becaue it needs an explicit dependency on parent vpc network
-resource "google_network_connectivity_spoke" "cloudsql_producer" {
-  name     = "cloudsql-producer-spoke"
-  location = "global"
-  hub      = module.hub_spoke.hub_id
+# resource "google_network_connectivity_spoke" "cloudsql_producer" {
+#   name     = "cloudsql-producer-spoke"
+#   location = "global"
+#   hub      = module.hub_spoke.hub_id
 
-  linked_producer_vpc_network {
-    network = module.cloudsql_vpc.self_link
-    peering = module.db.service_peering
-  }
+#   linked_producer_vpc_network {
+#     network = module.cloudsql_vpc.self_link
+#     peering = module.db.service_peering
+#   }
 
-  depends_on = [module.hub_spoke, module.db]
-}
+#   depends_on = [module.hub_spoke, module.db]
+# }
