@@ -20,7 +20,7 @@ module "vpn_producer_vpc" {
   vpc_name                        = "vpn-producer-vpc"
   delete_default_routes_on_create = false
   auto_create_subnetworks         = false
-  routing_mode                    = "REGIONAL"
+  routing_mode                    = "GLOBAL"
   subnets = [
     {
       name                     = "vpn-producer-subnet"
@@ -62,6 +62,10 @@ module "vpn_producer_vpc" {
         {
           protocol = "icmp"
           ports    = []
+        },
+        {
+          protocol = "tcp"
+          ports    = ["80"]
         }
       ]
     }
@@ -73,7 +77,7 @@ module "vpn_consumer_vpc" {
   vpc_name                        = "vpn-consumer-vpc"
   delete_default_routes_on_create = false
   auto_create_subnetworks         = false
-  routing_mode                    = "REGIONAL"
+  routing_mode                    = "GLOBAL"
   subnets = [
     {
       name                     = "vpn-consumer-subnet"
@@ -115,12 +119,16 @@ module "vpn_consumer_vpc" {
         {
           protocol = "icmp"
           ports    = []
+        },
+        {
+          protocol = "tcp"
+          ports    = ["80"]
         }
       ]
     },
     {
       name          = "consumer-instance-vpn-firewall"
-      source_ranges = [google_compute_address.psc_consumer_ip.address]
+      source_ranges = [var.consumer_subnet_cidr]
       target_tags   = ["vpn-consumer-instance"]
       allow_list = [
         {
@@ -142,7 +150,6 @@ module "vpn_consumer_vpc" {
     }
   ]
 }
-
 
 module "producer_vpn" {
   source     = "./modules/vpn-ha"
@@ -189,13 +196,13 @@ module "consumer_vpn" {
 
   router_asn = var.consumer_bgp_asn
 
-  # Reproduces the original consumer_router's custom BGP advertisement:
-  # advertise all of this router's own subnets, plus vpc1's subnet via NCC hub.
+  # Advertise consumer VPN's own subnets plus spoke VPC CIDRs reachable via NCC hub.
   router_advertise_config = {
     mode   = "CUSTOM"
     groups = ["ALL_SUBNETS"]
     ip_ranges = {
       (var.vpc1_subnet_cidr) = "vpc1 subnet via NCC hub"
+      (var.vpc2_subnet_cidr) = "vpc2 subnet via NCC hub"
     }
   }
 

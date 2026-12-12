@@ -6,7 +6,7 @@ module "vpc1" {
   vpc_name                        = "vpc1"
   delete_default_routes_on_create = false
   auto_create_subnetworks         = false
-  routing_mode                    = "REGIONAL"
+  routing_mode                    = "GLOBAL"
   subnets = [
     {
       name                     = "vpc1-subnet"
@@ -53,7 +53,7 @@ module "vpc1" {
     },
     {
       name          = "psc-vpc1-firewall"
-      source_ranges = [google_compute_address.psc_consumer_ip.address]
+      source_ranges = [var.consumer_subnet_cidr]
       target_tags   = ["vpc1-instance"]
       allow_list = [
         {
@@ -117,7 +117,7 @@ module "vpc2" {
   vpc_name                        = "vpc2"
   delete_default_routes_on_create = false
   auto_create_subnetworks         = false
-  routing_mode                    = "REGIONAL"
+  routing_mode                    = "GLOBAL"
   subnets = [
     {
       name                     = "vpc2-subnet"
@@ -164,7 +164,7 @@ module "vpc2" {
     },
     {
       name          = "psc-vpc2-firewall"
-      source_ranges = [google_compute_address.psc_consumer_ip.address]
+      source_ranges = [var.consumer_subnet_cidr]
       target_tags   = ["vpc2-instance"]
       allow_list = [
         {
@@ -181,6 +181,10 @@ module "vpc2" {
         {
           protocol = "icmp"
           ports    = []
+        },
+        {
+          protocol = "tcp"
+          ports    = ["80"]
         }
       ]
     },
@@ -192,6 +196,10 @@ module "vpc2" {
         {
           protocol = "icmp"
           ports    = []
+        },
+        {
+          protocol = "tcp"
+          ports    = ["80"]
         }
       ]
     }

@@ -7,7 +7,7 @@ module "consumer_vpc" {
   vpc_name                        = "consumer-vpc"
   delete_default_routes_on_create = false
   auto_create_subnetworks         = false
-  routing_mode                    = "REGIONAL"
+  routing_mode                    = "GLOBAL"
   subnets = [
     {
       name                     = "consumer-subnet"
@@ -53,18 +53,6 @@ module "consumer_vpc" {
       ]
     },
     {
-      name               = "psc-consumer-instance-firewall"
-      direction          = "INGRESS"
-      source_ranges      = [var.vpc1_subnet_cidr]
-      destination_ranges = [google_compute_address.psc_consumer_ip.address]
-      allow_list = [
-        {
-          protocol = "tcp"
-          ports    = ["80"]
-        }
-      ]
-    },
-    {
       name          = "psc-vpn-allow"
       target_tags   = ["psc-instance"]
       source_ranges = [var.vpn_consumer_subnet_cidr]
@@ -83,7 +71,7 @@ module "producer_vpc" {
   vpc_name                        = "producer-vpc"
   delete_default_routes_on_create = false
   auto_create_subnetworks         = false
-  routing_mode                    = "REGIONAL"
+  routing_mode                    = "GLOBAL"
   subnets = [
     {
       name                     = "producer-subnet"
@@ -222,6 +210,7 @@ module "lb" {
 
   enable_ssl              = false
   enable_http             = true
+  allow_global_access     = true
   managed_ssl_certificate = false
   enable_cloud_armor      = false
   depends_on              = [module.cloud_run_service]
@@ -248,13 +237,14 @@ resource "google_compute_address" "psc_consumer_ip" {
 }
 
 resource "google_compute_forwarding_rule" "psc_consumer_forwarding_rule" {
-  name                  = "psc-consumer-forwarding-rule"
-  project               = var.project_id
-  region                = var.psc_region
-  load_balancing_scheme = ""
-  target                = "projects/${var.project_id}/regions/${var.psc_region}/serviceAttachments/${google_compute_service_attachment.psc_attachment.name}"
-  ip_address            = google_compute_address.psc_consumer_ip.self_link
-  network               = module.consumer_vpc.vpc_id
+  name                    = "psc-consumer-forwarding-rule"
+  project                 = var.project_id
+  region                  = var.psc_region
+  load_balancing_scheme   = ""
+  allow_psc_global_access = true
+  target                  = "projects/${var.project_id}/regions/${var.psc_region}/serviceAttachments/${google_compute_service_attachment.psc_attachment.name}"
+  ip_address              = google_compute_address.psc_consumer_ip.self_link
+  network                 = module.consumer_vpc.vpc_id
 }
 
 module "consumer_instance" {
