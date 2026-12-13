@@ -1,4 +1,3 @@
-
 data "vault_generic_secret" "sql" {
   path = "secret/sql"
 }
@@ -11,7 +10,7 @@ module "cloudsql_vpc" {
   vpc_name                        = "cloudsql-vpc"
   delete_default_routes_on_create = false
   auto_create_subnetworks         = false
-  routing_mode                    = "REGIONAL"
+  routing_mode                    = "GLOBAL"
   subnets = [
     {
       name                     = "cloudsql-subnet"

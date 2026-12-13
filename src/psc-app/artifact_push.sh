@@ -1,7 +1,7 @@
 #!/bin/bash
-mkdir code
-cp -r ../src/* code/
-cd code
+mkdir psc-app
+cp -r ../src/psc-app/* psc-app/
+cd psc-app
 
 gcloud auth configure-docker "${1}-docker.pkg.dev" --quiet
 
