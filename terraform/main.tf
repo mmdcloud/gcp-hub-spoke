@@ -28,13 +28,13 @@ module "hub_spoke" {
         uri = module.vpc2.self_link
       }
     },
-    # {
-    #   spoke_name = "psc-spoke"
-    #   location   = "global"
-    #   linked_vpc_network = {
-    #     uri = module.consumer_vpc.self_link
-    #   }
-    # },
+    {
+      spoke_name = "psc-spoke"
+      location   = "global"
+      linked_vpc_network = {
+        uri = module.consumer_vpc.self_link
+      }
+    },
     {
       spoke_name = "spoke-vpn-consumer"
       location   = "global"
