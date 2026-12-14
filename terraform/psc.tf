@@ -55,11 +55,15 @@ module "consumer_vpc" {
     {
       name          = "psc-vpn-allow"
       target_tags   = ["psc-instance"]
-      source_ranges = [var.vpn_consumer_subnet_cidr]
+      source_ranges = [var.vpn_consumer_subnet_cidr, var.vpn_producer_subnet_cidr]
       allow_list = [
         {
           protocol = "icmp"
           ports    = []
+        },
+        {
+          protocol = "tcp"
+          ports    = ["80"]
         }
       ]
     }

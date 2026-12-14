@@ -68,6 +68,21 @@ module "vpn_producer_vpc" {
           ports    = ["80"]
         }
       ]
+    },
+    {
+      name          = "vpn-producer-psc-firewall"
+      source_ranges = [var.consumer_subnet_cidr]
+      target_tags   = ["vpn-producer-instance"]
+      allow_list = [
+        {
+          protocol = "icmp"
+          ports    = []
+        },
+        {
+          protocol = "tcp"
+          ports    = ["80"]
+        }
+      ]
     }
   ]
 }
@@ -131,6 +146,10 @@ module "vpn_consumer_vpc" {
       source_ranges = [var.consumer_subnet_cidr]
       target_tags   = ["vpn-consumer-instance"]
       allow_list = [
+        {
+          protocol = "icmp"
+          ports    = []
+        },
         {
           protocol = "tcp"
           ports    = ["80"]
@@ -201,8 +220,9 @@ module "consumer_vpn" {
     mode   = "CUSTOM"
     groups = ["ALL_SUBNETS"]
     ip_ranges = {
-      (var.vpc1_subnet_cidr) = "vpc1 subnet via NCC hub"
-      (var.vpc2_subnet_cidr) = "vpc2 subnet via NCC hub"
+      (var.vpc1_subnet_cidr)     = "vpc1 subnet via NCC hub"
+      (var.vpc2_subnet_cidr)     = "vpc2 subnet via NCC hub"
+      (var.consumer_subnet_cidr) = "psc consumer subnet via NCC hub"
     }
   }
 

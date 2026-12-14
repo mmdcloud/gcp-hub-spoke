@@ -45,21 +45,14 @@ module "vpc1" {
       ]
     },
     {
-      name          = "vpc1-psc-instance-ping"
+      name          = "psc-vpc1-firewall"
       source_ranges = [var.consumer_subnet_cidr]
       target_tags   = ["vpc1-instance"]
       allow_list = [
         {
           protocol = "icmp"
           ports    = []
-        }
-      ]
-    },
-    {
-      name          = "psc-vpc1-firewall"
-      source_ranges = [var.consumer_subnet_cidr]
-      target_tags   = ["vpc1-instance"]
-      allow_list = [
+        },
         {
           protocol = "tcp"
           ports    = ["80", "5000"]
@@ -222,9 +215,9 @@ module "vpc2" {
       ]
     },
     {
-      name          = "vpc2-vpn-consumer-allow"
+      name          = "psc-vpc2-firewall"
+      source_ranges = [var.consumer_subnet_cidr]
       target_tags   = ["vpc2-instance"]
-      source_ranges = [var.vpn_consumer_subnet_cidr]
       allow_list = [
         {
           protocol = "icmp"
@@ -232,14 +225,14 @@ module "vpc2" {
         },
         {
           protocol = "tcp"
-          ports    = ["80"]
+          ports    = ["80", "5000"]
         }
       ]
     },
     {
-      name          = "vpc2-vpn-producer-allow"
+      name          = "vpc2-vpn-allow"
       target_tags   = ["vpc2-instance"]
-      source_ranges = [var.vpn_producer_subnet_cidr]
+      source_ranges = [var.vpn_consumer_subnet_cidr,var.vpn_producer_subnet_cidr]
       allow_list = [
         {
           protocol = "icmp"
@@ -247,10 +240,10 @@ module "vpc2" {
         },
         {
           protocol = "tcp"
-          ports    = ["80"]
+          ports    = ["80","5000"]
         }
       ]
-    }
+    }    
   ]
 }
 
