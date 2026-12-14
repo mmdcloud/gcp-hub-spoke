@@ -23,8 +23,20 @@ variable "hub_policy_mode" {
 
 variable "export_psc" {
   type        = bool
-  description = "Labels to apply to the hub."
+  description = "Enable Private Service Connect propagation across NCC spokes."
   default     = false
+}
+
+variable "export_psc_global_google_apis" {
+  type        = bool
+  description = "Propagate PSC endpoints targeting global Google APIs (e.g. all-apis) across spokes when export_psc = true."
+  default     = null
+}
+
+variable "export_psc_published_services" {
+  type        = bool
+  description = "Propagate PSC endpoints targeting published services and regional Google APIs across spokes when export_psc = true."
+  default     = null
 }
 
 # Each spoke supports exactly ONE of the linked_* blocks below (GCP requires
@@ -41,32 +53,32 @@ variable "spokes" {
 
     # Standard VPC network spoke (this is what Private NAT / Inter-VPC NAT uses)
     linked_vpc_network = optional(object({
-      uri                    = string
-      exclude_export_ranges  = optional(list(string))
-      include_export_ranges  = optional(list(string))
+      uri                   = string
+      exclude_export_ranges = optional(list(string))
+      include_export_ranges = optional(list(string))
     }))
 
     # Producer VPC spoke - for Private Services Access peering (e.g. Cloud SQL),
     # NOT related to Private NAT / Inter-VPC NAT.
     linked_producer_vpc_network = optional(object({
-      network                = string
-      peering                = string
-      exclude_export_ranges  = optional(list(string))
-      include_export_ranges  = optional(list(string))
+      network               = string
+      peering               = string
+      exclude_export_ranges = optional(list(string))
+      include_export_ranges = optional(list(string))
     }))
 
     linked_vpn_tunnels = optional(object({
-      uris                        = list(string)
-      site_to_site_data_transfer  = bool
-      vpc_network                 = optional(string)
-      include_import_ranges       = optional(list(string))
+      uris                       = list(string)
+      site_to_site_data_transfer = bool
+      vpc_network                = optional(string)
+      include_import_ranges      = optional(list(string))
     }))
 
     linked_interconnect_attachments = optional(object({
-      uris                        = list(string)
-      site_to_site_data_transfer  = bool
-      vpc_network                 = optional(string)
-      include_import_ranges       = optional(list(string))
+      uris                       = list(string)
+      site_to_site_data_transfer = bool
+      vpc_network                = optional(string)
+      include_import_ranges      = optional(list(string))
     }))
 
     linked_router_appliance_instances = optional(object({

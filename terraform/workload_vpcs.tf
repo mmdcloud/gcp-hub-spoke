@@ -77,21 +77,6 @@ module "vpc1" {
   ]
 }
 
-# Cloud NAT for private instance1 to install Python/Flask packages on boot
-resource "google_compute_router" "vpc1_router" {
-  name    = "vpc1-nat-router"
-  region  = var.vpc1_region
-  network = module.vpc1.vpc_id
-}
-
-resource "google_compute_router_nat" "vpc1_nat" {
-  name                               = "vpc1-nat"
-  router                             = google_compute_router.vpc1_router.name
-  region                             = var.vpc1_region
-  nat_ip_allocate_option             = "AUTO_ONLY"
-  source_subnetwork_ip_ranges_to_nat = "ALL_SUBNETWORKS_ALL_IP_RANGES"
-}
-
 module "instance1" {
   source                    = "./modules/compute"
   name                      = "connectivity-instance1"
@@ -104,15 +89,26 @@ module "instance1" {
     #!/bin/bash
     set -euo pipefail
 
-    apt-get update -y
-    apt-get install -y python3-venv python3-pip
+    PROXY_IP_URL="http://${var.swp_gateway_ip}:8080"
+    PROXY_DNS_URL="http://proxy.egress.${trimsuffix(var.central_dns_domain, ".")}:8080"
+
+    cat <<ENVSYS >> /etc/environment
+    http_proxy="$PROXY_DNS_URL"
+    https_proxy="$PROXY_DNS_URL"
+    HTTP_PROXY="$PROXY_DNS_URL"
+    HTTPS_PROXY="$PROXY_DNS_URL"
+    no_proxy="localhost,127.0.0.1,10.0.0.0/8,169.254.169.254,metadata.google.internal"
+    ENVSYS
+
+    apt-get -o Acquire::http::Proxy="$PROXY_IP_URL" -o Acquire::https::Proxy="$PROXY_IP_URL" update -y
+    apt-get -o Acquire::http::Proxy="$PROXY_IP_URL" -o Acquire::https::Proxy="$PROXY_IP_URL" install -y python3-venv python3-pip
 
     mkdir -p /opt/cloudsql-app
     echo "${base64encode(file("${path.module}/../src/cloudsql-app/app.py"))}" | base64 -d > /opt/cloudsql-app/app.py
     echo "${base64encode(file("${path.module}/../src/cloudsql-app/requirements.txt"))}" | base64 -d > /opt/cloudsql-app/requirements.txt
 
     cat <<'ENVEOF' > /opt/cloudsql-app/.env
-    DB_HOST=${module.db.db_ip_address}
+    DB_HOST=db.sql.${trimsuffix(var.central_dns_domain, ".")}
     DB_PORT=3306
     DB_NAME=${module.db.db_name}
     DB_USER=${module.db.db_user}
@@ -122,7 +118,7 @@ module "instance1" {
     chmod 600 /opt/cloudsql-app/.env
 
     python3 -m venv /opt/cloudsql-app/venv
-    /opt/cloudsql-app/venv/bin/pip install --no-cache-dir -r /opt/cloudsql-app/requirements.txt
+    /opt/cloudsql-app/venv/bin/pip install --proxy "$PROXY_IP_URL" --no-cache-dir -r /opt/cloudsql-app/requirements.txt
 
     cat <<'SVCEOF' > /etc/systemd/system/cloudsql-app.service
     [Unit]
@@ -169,7 +165,7 @@ module "instance1" {
   ]
   tags = ["vpc1-instance"]
 
-  depends_on = [module.db, google_compute_router_nat.vpc1_nat]
+  depends_on = [module.db, module.hub_spoke, module.central_swp]
 }
 
 #---------------------------------------------------------------
@@ -232,7 +228,7 @@ module "vpc2" {
     {
       name          = "vpc2-vpn-allow"
       target_tags   = ["vpc2-instance"]
-      source_ranges = [var.vpn_consumer_subnet_cidr,var.vpn_producer_subnet_cidr]
+      source_ranges = [var.vpn_consumer_subnet_cidr, var.vpn_producer_subnet_cidr]
       allow_list = [
         {
           protocol = "icmp"
@@ -240,10 +236,10 @@ module "vpc2" {
         },
         {
           protocol = "tcp"
-          ports    = ["80","5000"]
+          ports    = ["80", "5000"]
         }
       ]
-    }    
+    }
   ]
 }
 
@@ -252,9 +248,27 @@ module "instance2" {
   name                      = "connectivity-instance2"
   machine_type              = var.machine_type
   zone                      = "${var.vpc2_region}-a"
-  metadata_startup_script   = var.instance_startup_script
   deletion_protection       = false # should be true for production
   allow_stopping_for_update = true
+
+  metadata_startup_script = <<-EOF
+    #!/bin/bash
+    set -euo pipefail
+
+    PROXY_IP_URL="http://${var.swp_gateway_ip}:8080"
+    PROXY_DNS_URL="http://proxy.egress.${trimsuffix(var.central_dns_domain, ".")}:8080"
+
+    cat <<ENVSYS >> /etc/environment
+    http_proxy="$PROXY_DNS_URL"
+    https_proxy="$PROXY_DNS_URL"
+    HTTP_PROXY="$PROXY_DNS_URL"
+    HTTPS_PROXY="$PROXY_DNS_URL"
+    no_proxy="localhost,127.0.0.1,10.0.0.0/8,169.254.169.254,metadata.google.internal"
+    ENVSYS
+
+    apt-get -o Acquire::http::Proxy="$PROXY_IP_URL" -o Acquire::https::Proxy="$PROXY_IP_URL" update -y
+    apt-get -o Acquire::http::Proxy="$PROXY_IP_URL" -o Acquire::https::Proxy="$PROXY_IP_URL" install -y nginx
+  EOF
 
   boot_disk = {
     auto_delete = true
@@ -278,4 +292,6 @@ module "instance2" {
     }
   ]
   tags = ["vpc2-instance"]
+
+  depends_on = [module.hub_spoke, module.central_swp]
 }

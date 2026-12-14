@@ -83,6 +83,21 @@ module "vpn_producer_vpc" {
           ports    = ["80"]
         }
       ]
+    },
+    {
+      name          = "vpn-producer-allow-cloud-dns-forwarding"
+      source_ranges = ["35.199.192.0/19"]
+      target_tags   = ["vpn-producer-instance"]
+      allow_list = [
+        {
+          protocol = "tcp"
+          ports    = ["53"]
+        },
+        {
+          protocol = "udp"
+          ports    = ["53"]
+        }
+      ]
     }
   ]
 }
@@ -220,9 +235,11 @@ module "consumer_vpn" {
     mode   = "CUSTOM"
     groups = ["ALL_SUBNETS"]
     ip_ranges = {
-      (var.vpc1_subnet_cidr)     = "vpc1 subnet via NCC hub"
-      (var.vpc2_subnet_cidr)     = "vpc2 subnet via NCC hub"
-      (var.consumer_subnet_cidr) = "psc consumer subnet via NCC hub"
+      (var.vpc1_subnet_cidr)            = "vpc1 subnet via NCC hub"
+      (var.vpc2_subnet_cidr)            = "vpc2 subnet via NCC hub"
+      (var.consumer_subnet_cidr)        = "psc consumer subnet via NCC hub"
+      (var.shared_services_subnet_cidr) = "shared-services subnet (SWP and inbound Cloud DNS) via NCC hub"
+      "${var.psc_google_apis_ip}/32"    = "centralized Google APIs PSC endpoint via NCC hub"
     }
   }
 

@@ -54,3 +54,15 @@ vpc2_region                     = "asia-south1"
 psc_region                      = "us-central1"
 vpn_region                      = "us-west1"
 cloud_run_allow_unauthenticated = true
+
+# ---------------------------------------------------------------
+# Centralized Shared Services (DNS, SWP Egress, Google APIs PSC)
+# ---------------------------------------------------------------
+shared_services_region            = "us-central1"
+shared_services_subnet_cidr       = "10.10.0.0/24"
+shared_services_proxy_subnet_cidr = "10.129.2.0/23"
+swp_gateway_ip                    = "10.10.0.100"
+psc_google_apis_ip                = "10.250.0.10"
+central_dns_domain                = "gcp.internal."
+onprem_dns_domain                 = "onprem.internal."
+onprem_dns_server_ips             = []

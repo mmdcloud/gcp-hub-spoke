@@ -1,9 +1,18 @@
 resource "google_network_connectivity_hub" "hub" {
+  provider    = google-beta
   name        = var.hub_name
   description = var.hub_description
   export_psc  = var.export_psc
   policy_mode = var.hub_policy_mode
   labels      = merge({ name = var.hub_name }, var.hub_labels)
+
+  dynamic "export_psc_config" {
+    for_each = var.export_psc && (var.export_psc_global_google_apis != null || var.export_psc_published_services != null) ? [1] : []
+    content {
+      global_google_apis                          = var.export_psc_global_google_apis
+      published_services_and_regional_google_apis = var.export_psc_published_services
+    }
+  }
 }
 
 resource "google_network_connectivity_spoke" "spokes" {

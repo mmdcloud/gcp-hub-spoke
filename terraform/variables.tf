@@ -233,3 +233,54 @@ variable "hub_description" {
   type        = string
   default     = "A sample hub"
 }
+
+#---------------------------------------------------------------
+# Centralized Shared Services (Cloud DNS, SWP Egress, Google APIs PSC)
+#---------------------------------------------------------------
+variable "shared_services_region" {
+  description = "GCP region for the shared-services VPC, Secure Web Proxy, and proxy-only subnet."
+  type        = string
+  default     = "us-central1"
+}
+
+variable "shared_services_subnet_cidr" {
+  description = "CIDR range for the shared-services private subnet (hosts SWP frontend & Cloud DNS inbound forwarders)."
+  type        = string
+  default     = "10.10.0.0/24"
+}
+
+variable "shared_services_proxy_subnet_cidr" {
+  description = "CIDR range (/23) for the REGIONAL_MANAGED_PROXY subnet required by Secure Web Proxy."
+  type        = string
+  default     = "10.129.2.0/23"
+}
+
+variable "swp_gateway_ip" {
+  description = "Static internal IPv4 address (inside shared_services_subnet_cidr) assigned to the Secure Web Proxy."
+  type        = string
+  default     = "10.10.0.100"
+}
+
+variable "psc_google_apis_ip" {
+  description = "Non-overlapping internal IPv4 address for the centralized Private Service Connect (all-apis) endpoint."
+  type        = string
+  default     = "10.250.0.10"
+}
+
+variable "central_dns_domain" {
+  description = "Root private DNS domain hosted on shared-services-vpc and peered to all spoke VPCs."
+  type        = string
+  default     = "gcp.internal."
+}
+
+variable "onprem_dns_domain" {
+  description = "On-premises DNS domain forwarded from Cloud DNS across the HA VPN."
+  type        = string
+  default     = "onprem.internal."
+}
+
+variable "onprem_dns_server_ips" {
+  description = "Optional list of on-premises DNS server IPv4 addresses (reachable via HA VPN) for outbound DNS forwarding."
+  type        = list(string)
+  default     = []
+}

@@ -9,11 +9,20 @@ data "google_compute_image" "ubuntu_2404" {
 # Hub-Spoke: all four VPCs attached as spokes to the same hub
 #---------------------------------------------------------------
 module "hub_spoke" {
-  source          = "./modules/hub-spoke"
-  hub_name        = var.hub_name
-  hub_description = var.hub_description
-  export_psc      = true
+  source                        = "./modules/hub-spoke"
+  hub_name                      = var.hub_name
+  hub_description               = var.hub_description
+  export_psc                    = true
+  export_psc_global_google_apis = true
+  export_psc_published_services = true
   spokes = [
+    {
+      spoke_name = "shared-services-spoke"
+      location   = "global"
+      linked_vpc_network = {
+        uri = module.shared_services_vpc.self_link
+      }
+    },
     {
       spoke_name = "vpc1-spoke"
       location   = "global"
