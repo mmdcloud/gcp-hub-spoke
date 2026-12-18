@@ -73,15 +73,15 @@ module "hub_spoke" {
   ]
 }
 
-resource "google_network_connectivity_spoke" "cloudsql_producer" {
-  name     = "cloudsql-producer-spoke"
-  location = "global"
-  hub      = module.hub_spoke.hub_id
+# resource "google_network_connectivity_spoke" "cloudsql_producer" {
+#   name     = "cloudsql-producer-spoke"
+#   location = "global"
+#   hub      = module.hub_spoke.hub_id
 
-  linked_producer_vpc_network {
-    network = module.cloudsql_vpc.self_link
-    peering = module.db.service_peering
-  }
+#   linked_producer_vpc_network {
+#     network = module.cloudsql_vpc.self_link
+#     peering = module.db.service_peering
+#   }
 
-  depends_on = [module.hub_spoke, module.db]
-}
+#   depends_on = [module.hub_spoke, module.db]
+# }
