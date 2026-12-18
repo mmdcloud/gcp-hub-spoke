@@ -4,6 +4,7 @@
 variable "project_id" {
   description = "GCP project ID that all resources will be deployed into."
   type        = string
+  default     = "encoded-alpha-457108-e8"
 }
 
 variable "vpc1_region" {

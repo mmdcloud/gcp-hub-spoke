@@ -39,10 +39,20 @@ vpn_consumer_subnet_cidr = "10.6.0.0/24"
 producer_bgp_asn = 65001
 consumer_bgp_asn = 65002
 
-producer_router_interface_ip_range = "169.254.0.1/30"
-consumer_router_interface_ip_range = "169.254.0.2/30"
-producer_peer_ip_address           = "169.254.0.2"
-consumer_peer_ip_address           = "169.254.0.1"
+producer_router_interface_ip_range   = "169.254.0.1/30"
+consumer_router_interface_ip_range   = "169.254.0.2/30"
+producer_peer_ip_address             = "169.254.0.2"
+consumer_peer_ip_address             = "169.254.0.1"
+producer_router_interface_ip_range_2 = "169.254.1.1/30"
+consumer_router_interface_ip_range_2 = "169.254.1.2/30"
+producer_peer_ip_address_2           = "169.254.1.2"
+consumer_peer_ip_address_2           = "169.254.1.1"
+
+# ---------------------------------------------------------------
+# Cloud SQL
+# ---------------------------------------------------------------
+cloudsql_vpc_region      = "us-central1"
+cloudsql_vpc_subnet_cidr = "10.7.0.0/24"
 
 # ---------------------------------------------------------------
 # Hub-Spoke

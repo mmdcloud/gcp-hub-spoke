@@ -16,13 +16,13 @@ module "hub_spoke" {
   export_psc_global_google_apis = true
   export_psc_published_services = true
   spokes = [
-    {
-      spoke_name = "shared-services-spoke"
-      location   = "global"
-      linked_vpc_network = {
-        uri = module.shared_services_vpc.self_link
-      }
-    },
+    # {
+    #   spoke_name = "shared-services-spoke"
+    #   location   = "global"
+    #   linked_vpc_network = {
+    #     uri = module.shared_services_vpc.self_link
+    #   }
+    # },
     {
       spoke_name = "vpc1-spoke"
       location   = "global"
@@ -37,39 +37,39 @@ module "hub_spoke" {
         uri = module.vpc2.self_link
       }
     },
-    {
-      spoke_name = "psc-spoke"
-      location   = "global"
-      linked_vpc_network = {
-        uri = module.consumer_vpc.self_link
-      }
-    },
-    {
-      spoke_name = "spoke-vpn-consumer"
-      location   = "global"
-      linked_vpc_network = {
-        uri = module.vpn_consumer_vpc.self_link
-      }
-    },
-    {
-      spoke_name = "cloudsql-spoke"
-      location   = "global"
-      linked_vpc_network = {
-        uri = module.cloudsql_vpc.self_link
-      }
-    },
-    {
-      spoke_name = "spoke-vpn-consumer-hybrid"
-      location   = var.vpn_region
-      linked_vpn_tunnels = {
-        uris = [
-          module.consumer_vpn.tunnel_ids["tunnel-0"],
-          module.consumer_vpn.tunnel_ids["tunnel-1"]
-        ]
-        site_to_site_data_transfer = true
-        include_import_ranges      = ["ALL_IPV4_RANGES"]
-      }
-    }
+    # {
+    #   spoke_name = "psc-spoke"
+    #   location   = "global"
+    #   linked_vpc_network = {
+    #     uri = module.consumer_vpc.self_link
+    #   }
+    # },
+    # {
+    #   spoke_name = "spoke-vpn-consumer"
+    #   location   = "global"
+    #   linked_vpc_network = {
+    #     uri = module.vpn_consumer_vpc.self_link
+    #   }
+    # },
+    # {
+    #   spoke_name = "cloudsql-spoke"
+    #   location   = "global"
+    #   linked_vpc_network = {
+    #     uri = module.cloudsql_vpc.self_link
+    #   }
+    # },
+    # {
+    #   spoke_name = "spoke-vpn-consumer-hybrid"
+    #   location   = var.vpn_region
+    #   linked_vpn_tunnels = {
+    #     uris = [
+    #       module.consumer_vpn.tunnel_ids["tunnel-0"],
+    #       module.consumer_vpn.tunnel_ids["tunnel-1"]
+    #     ]
+    #     site_to_site_data_transfer = true
+    #     include_import_ranges      = ["ALL_IPV4_RANGES"]
+    #   }
+    # }
   ]
 }
 
